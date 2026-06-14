@@ -1,0 +1,108 @@
+
+### H2 CONSOLE (consultar dados direto no banco)
+
+### Acesse no navegador: http://localhost:8080/h2-console
+### JDBC URL: jdbc:h2:mem:spotfydb
+### User: SA | Password: (vazio)
+
+### Cria uma conta nova com cartão ativo e assinatura FREE automática
+POST http://localhost:8080/contas
+Content-Type: application/json
+
+{
+  "nome": "Joao Silva",
+  "email": "silvajoao@email.com",
+  "senha": "senha123",
+  "numeroCartao": "4111222233334444",
+  "nomeTitularCartao": "Joao Silva",
+  "validadeCartao": "2030-12-31",
+  "cvv": "123"
+}
+
+### Transação normal (deve ser APROVADA)
+
+POST http://localhost:8080/transacoes/autorizar
+Content-Type: application/json
+
+{
+  "valor": 50.00,
+  "comerciante": "Spotify",
+  "contaId": 1
+}
+
+
+### Teste ANTIFRAUDE: Transação Duplicada
+### Execute e depois esta (mesmo valor + mesmo comerciante em < 2min)
+### Resultado esperado: RECUSADA
+POST http://localhost:8080/transacoes/autorizar
+Content-Type: application/json
+
+{
+  "valor": 50.00,
+  "comerciante": "Spotify",
+  "contaId": 1
+}
+
+
+### Teste ANTIFRAUDE: Alta Frequência
+### Execute esta requisição 4 vezes seguidas rapidamente (valores diferentes)
+### A 4ª deve ser RECUSADA (mais de 3 em 2 minutos)
+POST http://localhost:8080/transacoes/autorizar
+Content-Type: application/json
+
+{
+  "valor": 10.00,
+  "comerciante": "Loja A",
+  "contaId": 1
+}
+
+
+### Favoritar uma música (conta precisa estar ATIVA)
+POST http://localhost:8080/musicas-favoritas
+Content-Type: application/json
+
+{
+  "contaId": 1,
+  "nomeMusica": "Bohemian Rhapsody",
+  "artista": "Queen"
+}
+
+### Criar playlist vazia
+POST http://localhost:8080/playlists
+Content-Type: application/json
+
+{
+  "contaId": 1,
+  "nome": "Minhas Favoritas"
+}
+
+
+### 4.2 - Adicionar música à playlist
+
+POST http://localhost:8080/playlists/1/musicas
+Content-Type: application/json
+
+{
+  "nomeMusica": "Bohemian Rhapsody"
+}
+
+
+### Alterar plano da conta (FREE -> PREMIUM)
+PUT http://localhost:8080/contas/1/assinatura
+Content-Type: application/json
+
+{
+  "novoPlano": "PREMIUM"
+}
+
+### Alterar plano novamente (PREMIUM -> BASIC)
+### Confirma que "só um plano ativo" - a assinatura antiga é substituída
+PUT http://localhost:8080/contas/1/assinatura
+Content-Type: application/json
+
+{
+  "novoPlano": "BASIC"
+}
+
+
+
